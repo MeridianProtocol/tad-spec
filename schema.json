@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/meridian-rwa/tad-spec/schema.json",
+  "title": "Tokenized Asset Descriptor (TAD)",
+  "description": "Schema for describing a single tokenized real-world asset on a specific blockchain. Version 1.0.",
+  "type": "object",
+  "required": ["token_address", "chain", "category"],
+  "additionalProperties": true,
+  "properties": {
+    "tad_version": {
+      "type": "string",
+      "description": "Schema version. Consumers MUST ignore unknown fields from newer versions.",
+      "default": "1.0"
+    },
+    "token_address": {
+      "type": "string",
+      "description": "Contract address. Hex (0x-prefixed) for EVM chains, base58 for Solana.",
+      "minLength": 1
+    },
+    "chain": {
+      "type": "string",
+      "enum": ["ethereum", "base", "arbitrum", "polygon", "solana", "avalanche", "optimism"],
+      "description": "Target blockchain."
+    },
+    "category": {
+      "type": "string",
+      "enum": ["treasury", "credit", "real_estate", "commodity", "equity"],
+      "description": "Asset class."
+    },
+    "canonical_id": {
+      "type": ["string", "null"],
+      "description": "Cross-chain identifier grouping all representations of the same asset. Format: {issuer}-{symbol} in kebab-case.",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": ["string", "null"],
+      "description": "Full token name. Auto-enriched from on-chain data or CoinGecko."
+    },
+    "symbol": {
+      "type": ["string", "null"],
+      "description": "Token symbol."
+    },
+    "decimals": {
+      "type": ["integer", "null"],
+      "description": "Token decimals.",
+      "minimum": 0,
+      "maximum": 36
+    },
+    "apy": {
+      "type": ["number", "null"],
+      "description": "Current annualized yield as a percentage. null for non-yield assets.",
+      "minimum": 0
+    },
+    "minimum_usd": {
+      "type": ["number", "null"],
+      "description": "Minimum investment in USD. null if none or unknown.",
+      "minimum": 0
+    },
+    "liquidity": {
+      "type": ["string", "null"],
+      "enum": ["high", "medium", "limited", null],
+      "description": "DEX liquidity depth."
+    },
+    "subcategory": {
+      "type": ["string", "null"],
+      "description": "Freeform refinement of category (e.g., short_term_treasury, gold, residential)."
+    },
+    "issuer": {
+      "type": ["string", "null"],
+      "description": "Issuing entity name."
+    },
+    "issuer_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "Official issuer website. Used for .well-known issuer verification."
+    },
+    "docs_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "Asset documentation link."
+    },
+    "audit_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "Smart contract audit report link."
+    },
+    "total_supply": {
+      "type": ["number", "null"],
+      "description": "Current total supply in token units.",
+      "minimum": 0
+    },
+    "holder_count": {
+      "type": ["integer", "null"],
+      "description": "Number of unique token holders.",
+      "minimum": 0
+    },
+    "price_usd": {
+      "type": ["number", "null"],
+      "description": "Current USD price per token.",
+      "minimum": 0
+    },
+    "tvl_usd": {
+      "type": ["number", "null"],
+      "description": "Total value locked (supply × price) in USD.",
+      "minimum": 0
+    },
+    "tradeable_on_dex": {
+      "type": ["boolean", "null"],
+      "description": "Whether the token can be freely swapped on DEXes without whitelist/KYC restrictions."
+    },
+    "access_tier": {
+      "type": ["string", "null"],
+      "enum": ["open", "kyc_required", "accredited_only", "unknown", null],
+      "description": "Access restriction level."
+    },
+    "access_notes": {
+      "type": ["string", "null"],
+      "description": "Issuer's published eligibility info. Informational only."
+    },
+    "source": {
+      "type": "object",
+      "description": "Provenance and trust signals.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["issuer-verified", "issuer", "community", "automated", "oracle"],
+          "description": "Source type. issuer-verified = passed .well-known domain check."
+        },
+        "contributor": {
+          "type": "string",
+          "description": "GitHub identity of submitter (e.g., github:ondo-finance)."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Whether contributor identity is verified via GitHub."
+        },
+        "issuer_verification": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["verified", "unverified", "mismatch", "not_checked"],
+              "description": "Result of .well-known/meridian.json domain verification."
+            },
+            "domain": {
+              "type": ["string", "null"],
+              "description": "Domain that was checked."
+            },
+            "verified_at": {
+              "type": ["string", "null"],
+              "format": "date-time",
+              "description": "When verification last succeeded."
+            }
+          }
+        },
+        "submitted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_enriched": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "alerts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["type", "severity", "message"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["community", "ci"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "message": { "type": "string" },
+          "reported_by": { "type": "string" },
+          "reported_at": { "type": "string", "format": "date-time" },
+          "issue_url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Plain-English summary for agent context."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Freeform tags for search."
+    },
+    "related_chains": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["chain", "token_address"],
+        "properties": {
+          "chain": { "type": "string" },
+          "token_address": { "type": "string" }
+        }
+      }
+    }
+  }
+}
